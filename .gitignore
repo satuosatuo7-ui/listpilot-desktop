@@ -1,0 +1,10 @@
+node_modules/
+release/
+playwright-report/
+test-results/
+.env
+.env.*
+*.log
+*.pfx
+*.p12
+*.pem

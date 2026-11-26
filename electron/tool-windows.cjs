@@ -1,0 +1,22 @@
+'use strict';
+const { isOfficialUrl, webPreferences } = require('./policy.cjs');
+
+function toolWindowRequest(url, frameName) {
+  if (!isOfficialUrl(url)) return null;
+  const parsed = new URL(url);
+  let id;
+  try { id = decodeURIComponent(parsed.hash.slice(1)); } catch { return null; }
+  if (parsed.pathname !== '/desktop-window' || parsed.search || !/^\/[a-z0-9/_-]{0,120}$/.test(id)) return null;
+  if (frameName !== `listpilot-tool-${encodeURIComponent(id)}`) return null;
+  return { id, name: frameName };
+}
+
+function toolWindowOptions() {
+  return {
+    title: 'ListPilot', width: 1100, height: 800, minWidth: 320, minHeight: 240,
+    autoHideMenuBar: true, show: true, webPreferences: webPreferences(),
+    // No parent ownership, always-on-top, preload, IPC or local execution bridge.
+  };
+}
+
+module.exports = { toolWindowRequest, toolWindowOptions };
