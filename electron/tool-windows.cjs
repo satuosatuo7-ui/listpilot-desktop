@@ -11,6 +11,10 @@ function toolWindowRequest(url, frameName) {
   return { id, name: frameName };
 }
 
+function mainWindowOptions() {
+  return { title: 'ListPilot AI', width: 1600, height: 900, minWidth: 960, minHeight: 640 };
+}
+
 function toolWindowOptions() {
   return {
     title: 'ListPilot', width: 1100, height: 800, minWidth: 320, minHeight: 240,
@@ -19,4 +23,4 @@ function toolWindowOptions() {
   };
 }
 
-module.exports = { toolWindowRequest, toolWindowOptions };
+module.exports = { toolWindowRequest, toolWindowOptions, mainWindowOptions };

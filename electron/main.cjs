@@ -5,7 +5,7 @@ const { websiteUrl } = require('./config.cjs');
 const { isOfficialUrl, isExternalUrl, isDownloadUrl, webPreferences, allowPermission } = require('./policy.cjs');
 const { checkForClientUpdate } = require('./updates.cjs');
 const { collectorDeepLink, collectorFromArguments } = require('./deep-link.cjs');
-const { toolWindowRequest, toolWindowOptions } = require('./tool-windows.cjs');
+const { toolWindowRequest, toolWindowOptions, mainWindowOptions } = require('./tool-windows.cjs');
 
 let mainWindow;
 const toolWindows = new Map();
@@ -80,7 +80,7 @@ async function loadWebsite(destination = websiteUrl) {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    title: 'ListPilot AI', width: 1360, height: 900, minWidth: 960, minHeight: 640,
+    ...mainWindowOptions(),
     show: false, icon: path.join(__dirname, '..', 'build', 'icon.png'),
     webPreferences: webPreferences(),
   });

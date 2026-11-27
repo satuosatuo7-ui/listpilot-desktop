@@ -1,7 +1,15 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { toolWindowRequest, toolWindowOptions } = require('../electron/tool-windows.cjs');
+const { toolWindowRequest, toolWindowOptions, mainWindowOptions } = require('../electron/tool-windows.cjs');
+
+test('main window opens at the requested wider default size', () => {
+  const options = mainWindowOptions();
+  assert.equal(options.width, 1600);
+  assert.equal(options.height, 900);
+  assert.equal(options.minWidth, 960);
+  assert.equal(options.minHeight, 640);
+});
 
 test('only bounded named official tool hosts can create native windows', () => {
   assert.deepEqual(toolWindowRequest('https://linze.lovable.app/desktop-window#/orders', 'listpilot-tool-%2Forders'), { id: '/orders', name: 'listpilot-tool-%2Forders' });
