@@ -29,6 +29,7 @@ const path = require('node:path');
       window.testPopup = window.open('/desktop-window#/calculator', 'listpilot-tool-%2Fcalculator', 'popup,width=1100,height=800');
     });
     const child = await opened;
+    await child.waitForURL('https://linze.lovable.app/desktop-window#/calculator', { timeout: 60000 });
     await child.waitForLoadState('domcontentloaded');
     await page.evaluate(() => {
       const input = document.getElementById('native-test-input');
