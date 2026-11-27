@@ -9,6 +9,9 @@ test('main window opens at the requested wider default size', () => {
   assert.equal(options.height, 900);
   assert.equal(options.minWidth, 960);
   assert.equal(options.minHeight, 640);
+  assert.equal(options.titleBarStyle, 'hidden');
+  assert.equal(options.titleBarOverlay.height, 40);
+  assert.equal(options.autoHideMenuBar, true);
 });
 
 test('only bounded named official tool hosts can create native windows', () => {

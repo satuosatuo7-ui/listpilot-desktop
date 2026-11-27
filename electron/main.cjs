@@ -2,7 +2,7 @@
 const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
 const path = require('node:path');
 const { websiteUrl } = require('./config.cjs');
-const { isOfficialUrl, isExternalUrl, isDownloadUrl, webPreferences, allowPermission } = require('./policy.cjs');
+const { isOfficialUrl, isDesktopUpdateUrl, isExternalUrl, isDownloadUrl, webPreferences, allowPermission } = require('./policy.cjs');
 const { checkForClientUpdate } = require('./updates.cjs');
 const { collectorDeepLink, collectorFromArguments } = require('./deep-link.cjs');
 const { toolWindowRequest, toolWindowOptions, mainWindowOptions } = require('./tool-windows.cjs');
@@ -25,6 +25,12 @@ function attachNavigationPolicy(contents) {
   trustedContents.add(contents);
   contents.once('destroyed', () => trustedContents.delete(contents));
   contents.on('will-navigate', (event) => {
+    if (isDesktopUpdateUrl(event.url)) {
+      event.preventDefault();
+      const owner = BrowserWindow.fromWebContents(contents);
+      if (owner && !owner.isDestroyed()) void checkForClientUpdate(owner, true, true);
+      return;
+    }
     if (isOfficialUrl(event.url)) return;
     event.preventDefault();
     void openExternal(event.url);

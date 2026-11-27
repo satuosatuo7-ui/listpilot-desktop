@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { isOfficialUrl, isExternalUrl, isDownloadUrl, webPreferences, allowPermission } = require('../electron/policy.cjs');
+const { isOfficialUrl, isDesktopUpdateUrl, isExternalUrl, isDownloadUrl, webPreferences, allowPermission } = require('../electron/policy.cjs');
 const config = require('../electron/config.cjs');
 const pkg = require('../package.json');
 
@@ -17,6 +17,17 @@ test('external links cannot invoke local commands or custom protocols', () => {
   for (const url of ['powershell:run', 'cmd:run', 'file:///C:/Windows', 'javascript:alert(1)', 'ms-settings:', 'https://user:secret@example.com', 'https://linze.lovable.app/auth']) {
     assert.equal(isExternalUrl(url), false, url);
   }
+});
+test('only the exact official update command starts the native in-app download', () => {
+  assert.equal(isDesktopUpdateUrl('https://linze.lovable.app/desktop-update?action=download'), true);
+  for (const url of [
+    'https://linze.lovable.app/desktop-update',
+    'https://linze.lovable.app/desktop-update?action=other',
+    'https://linze.lovable.app/desktop-update?action=download&path=C:/Windows',
+    'https://linze.lovable.app/desktop-update?action=download#other',
+    'https://evil.test/desktop-update?action=download',
+    'http://linze.lovable.app/desktop-update?action=download',
+  ]) assert.equal(isDesktopUpdateUrl(url), false, url);
 });
 test('renderer stays isolated and sandboxed with no local system bridge', () => {
   const prefs = webPreferences();
@@ -54,6 +65,7 @@ test('downloads allow original-site blob ZIPs but not foreign blob or local file
   assert.equal(isDownloadUrl('file:///C:/Windows/test.exe'), false);
 });
 test('Windows installer is NSIS x64 with desktop shortcut and uninstall support', () => {
+  assert.equal(pkg.version, '1.0.5');
   assert.equal(pkg.productName, 'ListPilot AI');
   assert.equal(pkg.build.win.target[0].target, 'nsis');
   assert.deepEqual(pkg.build.win.target[0].arch, ['x64']);

@@ -12,7 +12,13 @@ function toolWindowRequest(url, frameName) {
 }
 
 function mainWindowOptions() {
-  return { title: 'ListPilot AI', width: 1600, height: 900, minWidth: 960, minHeight: 640 };
+  return {
+    title: 'ListPilot AI', width: 1600, height: 900, minWidth: 960, minHeight: 640,
+    autoHideMenuBar: true,
+    titleBarStyle: 'hidden',
+    // Native Windows controls remain; the official page supplies the gradient drag region.
+    titleBarOverlay: { color: '#E9F0FE', symbolColor: '#263449', height: 40 },
+  };
 }
 
 function toolWindowOptions() {

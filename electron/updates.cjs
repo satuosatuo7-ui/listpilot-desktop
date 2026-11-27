@@ -22,12 +22,15 @@ function getUpdater() {
   return updater;
 }
 
-async function checkForClientUpdate(parent, manual = false) {
+async function checkForClientUpdate(parent, manual = false, downloadConfirmed = false) {
   if (!feedReady()) {
     if (manual) await dialog.showMessageBox(parent, { type: 'info', title: '检查更新', message: `当前版本：${app.getVersion()}`, detail: '此版本未配置自动更新，请下载新安装包覆盖安装。' });
     return;
   }
-  if (busy) return;
+  if (busy) {
+    if (manual) await dialog.showMessageBox(parent, { type: 'info', title: '检查更新', message: '更新检查或下载正在进行，请稍候。' });
+    return;
+  }
   busy = true;
   try {
     const u = getUpdater();
@@ -37,16 +40,22 @@ async function checkForClientUpdate(parent, manual = false) {
       if (manual) await dialog.showMessageBox(parent, { type: 'info', title: '检查更新', message: `已是最新版本（${app.getVersion()}）` });
       return;
     }
-    const ask = await dialog.showMessageBox(parent, {
-      type: 'info', title: '发现新版本', message: `发现新版本 ${next}，是否现在下载？`,
-      detail: `当前版本：${app.getVersion()}。下载完成后会再询问是否重启安装，登录状态会保留。`,
-      buttons: ['下载更新', '以后再说'], defaultId: 0, cancelId: 1,
-    });
-    if (ask.response !== 0) return;
+    if (!downloadConfirmed) {
+      const ask = await dialog.showMessageBox(parent, {
+        type: 'info', title: '发现新版本', message: `发现新版本 ${next}，是否现在下载？`,
+        detail: `当前版本：${app.getVersion()}。下载完成后会再询问是否重启安装，登录状态会保留。`,
+        buttons: ['下载更新', '以后再说'], defaultId: 0, cancelId: 1,
+      });
+      if (ask.response !== 0) return;
+    }
     parent.setProgressBar(2);
-    u.on('download-progress', (p) => { if (!parent.isDestroyed()) parent.setProgressBar(Math.min(1, (p.percent || 0) / 100)); });
-    await u.downloadUpdate();
-    if (!parent.isDestroyed()) parent.setProgressBar(-1);
+    const onProgress = (p) => { if (!parent.isDestroyed()) parent.setProgressBar(Math.min(1, (p.percent || 0) / 100)); };
+    u.on('download-progress', onProgress);
+    try { await u.downloadUpdate(); }
+    finally {
+      u.removeListener('download-progress', onProgress);
+      if (!parent.isDestroyed()) parent.setProgressBar(-1);
+    }
     const install = await dialog.showMessageBox(parent, {
       type: 'info', title: '更新已下载', message: `新版本 ${next} 已下载完成`,
       detail: '点击“立即重启”关闭软件并安装新版本；也可以稍后在菜单“检查更新”中安装。',

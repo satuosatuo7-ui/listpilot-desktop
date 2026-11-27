@@ -10,6 +10,11 @@ function isOfficialUrl(value) {
   return Boolean(url && url.protocol === 'https:' && url.origin === officialOrigin && !url.username && !url.password);
 }
 
+function isDesktopUpdateUrl(value) {
+  const url = parseUrl(value);
+  return Boolean(isOfficialUrl(value) && url.pathname === '/desktop-update' && url.search === '?action=download' && !url.hash);
+}
+
 function isExternalUrl(value) {
   const url = parseUrl(value);
   return Boolean(url && ['https:', 'http:', 'mailto:'].includes(url.protocol) &&
@@ -47,4 +52,4 @@ function allowPermission(permission, origin) {
   return permission === 'clipboard-sanitized-write' && isOfficialUrl(origin);
 }
 
-module.exports = { isOfficialUrl, isExternalUrl, isOfficialBlob, isDownloadUrl, webPreferences, allowPermission };
+module.exports = { isOfficialUrl, isDesktopUpdateUrl, isExternalUrl, isOfficialBlob, isDownloadUrl, webPreferences, allowPermission };
