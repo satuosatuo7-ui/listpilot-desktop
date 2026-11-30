@@ -83,6 +83,8 @@ jobs:
           retention-days: 30
       - name: Test packaged application launch
         run: npm run smoke:win
+      - name: Test three real fingerprint browser workers
+        run: npm run smoke:fingerprint
       - name: Upload launch evidence
         if: always()
         uses: actions/upload-artifact@v4

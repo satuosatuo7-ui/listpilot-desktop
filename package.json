@@ -1,7 +1,7 @@
 {
   "name": "listpilot-desktop",
   "productName": "ListPilot AI",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "private": true,
   "description": "ListPilot AI official Windows desktop client",
   "author": "ListPilot",
@@ -12,6 +12,7 @@
     "test": "node --test test/*.test.cjs",
     "dist:win": "electron-builder --win nsis --x64 --publish never",
     "smoke:win": "node test/windows-smoke.cjs",
+    "smoke:fingerprint": "node test/fingerprint-runtime-smoke.cjs",
     "release:win": "electron-builder --win nsis --x64 --publish always"
   },
   "devDependencies": {
@@ -26,7 +27,9 @@
     "protocols": [
       {
         "name": "ListPilot 一键采集",
-        "schemes": ["listpilot"]
+        "schemes": [
+          "listpilot"
+        ]
       }
     ],
     "directories": {
@@ -41,7 +44,14 @@
       "!**/.env*"
     ],
     "win": {
-      "target": [{"target": "nsis", "arch": ["x64"]}],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.ico",
       "artifactName": "ListPilot-AI-Setup-${version}-${arch}.${ext}",
       "executableName": "ListPilot AI"
@@ -58,10 +68,23 @@
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "deleteAppDataOnUninstall": false,
+      "include": "build/uninstall-browser-data.nsh",
       "runAfterFinish": true,
-      "installerLanguages": ["zh_CN", "en_US"]
+      "installerLanguages": [
+        "zh_CN",
+        "en_US"
+      ]
     },
-    "publish": [{"provider": "github", "owner": "satuosatuo7-ui", "repo": "listpilot-desktop", "releaseType": "release"}]
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "satuosatuo7-ui",
+        "repo": "listpilot-desktop",
+        "releaseType": "release"
+      }
+    ]
   },
-  "dependencies": {"electron-updater": "^6.8.11"}
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
 }

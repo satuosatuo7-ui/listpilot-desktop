@@ -1,4 +1,11 @@
 'use strict';
+const { isFingerprintWorker, startFingerprintWorker } = require('./fingerprint/worker.cjs');
+if (isFingerprintWorker(process.argv)) {
+  startFingerprintWorker().catch(() => {
+    require('electron').dialog.showErrorBox('ListPilot 指纹浏览器', '浏览器环境启动未完成，请重新启动该环境。');
+    require('electron').app.quit();
+  });
+} else {
 const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
 const path = require('node:path');
 const { websiteUrl } = require('./config.cjs');
@@ -88,7 +95,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     ...mainWindowOptions(),
     show: false, icon: path.join(__dirname, '..', 'build', 'icon.png'),
-    webPreferences: webPreferences(),
+    webPreferences: { ...webPreferences(), preload: path.join(__dirname, 'fingerprint', 'preload.cjs') },
   });
   const contents = mainWindow.webContents;
   contents.setUserAgent(`${contents.getUserAgent()} ListPilotDesktop/${app.getVersion()}`);
@@ -184,6 +191,7 @@ else {
     // A local HTTP cache refresh is distinct from session/localStorage: retain login.
     const { session } = require('electron');
     await session.fromPartition(require('./config.cjs').sessionPartition).clearCache();
+    require('./fingerprint/ipc.cjs').registerFingerprintIpc();
     createWindow();
   }).catch(() => {
     dialog.showErrorBox('ListPilot AI', '桌面程序启动未完成，请重新启动；若仍无法打开，请重新安装。');
@@ -194,4 +202,5 @@ else {
   app.on('before-quit', () => {
     if (mainWindow) { mainWindow.webContents.session.flushStorageData(); void mainWindow.webContents.session.cookies.flushStore(); }
   });
+}
 }

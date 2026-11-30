@@ -65,7 +65,7 @@ test('downloads allow original-site blob ZIPs but not foreign blob or local file
   assert.equal(isDownloadUrl('file:///C:/Windows/test.exe'), false);
 });
 test('Windows installer is NSIS x64 with desktop shortcut and uninstall support', () => {
-  assert.equal(pkg.version, '1.0.6');
+  assert.equal(pkg.version, '1.0.8');
   assert.equal(pkg.productName, 'ListPilot AI');
   assert.equal(pkg.build.win.target[0].target, 'nsis');
   assert.deepEqual(pkg.build.win.target[0].arch, ['x64']);
