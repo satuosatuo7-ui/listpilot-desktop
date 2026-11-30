@@ -42,8 +42,8 @@ test('proxy rules support exactly the requested protocols', () => {
 test('owner and environment paths stay inside bounded local roots', () => {
   const root = ownerRoot('/tmp/userData', 'a'.repeat(40));
   assert.equal(root, path.join('/tmp/userData', 'browser-environments', 'a'.repeat(40)));
-  assert.equal(profilePath(root, id(1)), path.join(root, 'profiles', id(1)));
-  assert.equal(runtimePath(root, id(1)), path.join(root, 'profiles', id(1), 'runtime.json'));
+  assert.equal(profilePath(root, id(1)), path.resolve(root, 'profiles', id(1)));
+  assert.equal(runtimePath(root, id(1)), path.resolve(root, 'profiles', id(1), 'runtime.json'));
   assert.throws(() => ownerRoot('/tmp/userData', '../../other'), /目录/);
   assert.throws(() => profilePath(root, '../other'), /编号/);
 });
